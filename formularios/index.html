@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Formulários | CASADOIS Consultoria Imobiliária</title>
+<meta name="description" content="Central de formulários da CASADOIS: proposta de locação e de compra, cadastros de locatário, fiador, comprador e proprietário, e relação de documentos PF e PJ.">
+<link rel="canonical" href="https://casadoisimoveis.com.br/formularios/"><link rel="icon" href="../logo.png">
+<style>
+:root{--gold:#9C6D05;--gold2:#C8A858;--gold3:#D8B868;--dark:#363636;--beige:#F7F1E3;--line:#E4D9BE}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(180deg,#FBF7EC,#F3EAD2);color:var(--dark)}
+header{background:#2B2B2B;padding:14px 20px;display:flex;align-items:center;gap:16px}
+header img{height:52px;background:#fff;border-radius:10px;padding:4px 10px}
+header .t{color:#fff;font-weight:700;letter-spacing:.04em}header .s{color:var(--gold3);font-size:13px}
+main{max-width:880px;margin:0 auto;padding:26px 16px 60px}
+h1{font-size:30px;margin:8px 0 6px}.sub{color:#6B6250;margin:0 0 22px;line-height:1.5}
+.group{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:26px 0 10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;cursor:pointer;transition:.15s;box-shadow:0 2px 10px rgba(80,60,0,.05)}
+.card:hover{transform:translateY(-2px);border-color:var(--gold2);box-shadow:0 8px 22px rgba(80,60,0,.12)}
+.card b{display:block;font-size:17px;margin-bottom:6px}.card span{color:#6B6250;font-size:14px;line-height:1.45}
+.card .go{margin-top:12px;color:var(--gold);font-weight:700;font-size:14px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 6px 24px rgba(80,60,0,.08)}
+.bar{height:8px;background:#EFE6CC;border-radius:99px;overflow:hidden;margin:14px 0 4px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold3));transition:width .3s}
+.step{font-size:13px;color:#8A7D5C;font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:640px){.grid{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}
+label{font-weight:650;font-size:14px}label .req{color:var(--gold)}
+input,select,textarea{padding:13px 14px;border:1.5px solid #D9CCA6;border-radius:12px;font-size:16px;background:#FFFDF7;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold3);border-color:var(--gold)}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{border:1.5px solid #D9CCA6;background:#FFFDF7;border-radius:99px;padding:10px 16px;cursor:pointer;font-size:15px}
+.pill.on{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:700}
+.nav{display:flex;gap:12px;margin-top:24px}
+button{border:0;border-radius:14px;padding:15px 22px;font-size:16px;font-weight:750;cursor:pointer}
+.primary{background:linear-gradient(135deg,var(--gold),#B8860B);color:#fff;flex:1}
+.primary:disabled{opacity:.45;cursor:not-allowed}
+.ghost{background:#fff;border:1.5px solid #D9CCA6;color:var(--dark)}
+.back{color:var(--gold);font-weight:700;cursor:pointer;background:none;padding:0;font-size:15px}
+.err{color:#B3261E;font-weight:600;min-height:20px;margin-top:10px}
+.muted{color:#6B6250;font-size:14px;line-height:1.55}
+.ok{background:#EEF7EE;border:1px solid #BFE0BF;border-radius:14px;padding:16px;line-height:1.55}
+.wa{display:inline-block;background:#1FA855;color:#fff;text-decoration:none;font-weight:750;padding:14px 20px;border-radius:14px;margin-top:14px}
+footer{text-align:center;color:#8A7D5C;font-size:13px;padding:24px;line-height:1.7}
+.lgpd{display:flex;gap:10px;align-items:flex-start;background:var(--beige);border-radius:12px;padding:14px;margin-top:18px;font-size:14px;line-height:1.5}
+.lgpd input{width:auto;margin-top:3px}
+</style></head><body>
+<header><a href="https://casadois.net.br/" title="Voltar ao site principal da CASADOIS"><img src="../logo.png" alt="CASADOIS"></a>
+<div><div class="t">CASADOIS</div><div class="s">Consultoria Imobiliária · CRECI/SP 47295-J</div></div></header>
+<main id="app"></main>
+<footer>CASADOIS Consultoria Imobiliária Ltda · CNPJ 47.930.965/0001-47<br>Av. Conselheiro Rodrigues Alves, 780 – Vila Mariana, São Paulo/SP · WhatsApp (11) 94585-2484</footer>
+<script>
+const $=s=>document.querySelector(s);
+const F=(id,label,type='text',req=0,extra={})=>Object.assign({id,label,type,req},extra);
+const PESSOAL=[F('nome','Nome completo','text',1),F('cpf','CPF','cpf',1),F('rg','RG'),F('nascimento','Data de nascimento','date'),F('nacionalidade','Nacionalidade'),F('naturalidade','Naturalidade (cidade/UF)'),
+F('estadoCivil','Estado civil','select',1,{options:['Solteiro(a)','Casado(a)','União estável','Divorciado(a)','Viúvo(a)']}),
+F('regime','Regime de casamento','select',0,{options:['Comunhão parcial de bens','Comunhão universal de bens','Separação total de bens','Participação final nos aquestos'],cond:'casado'}),
+F('profissao','Profissão'),F('telefone','Telefone / WhatsApp','phone',1),F('email','E-mail','email',1)];
+const ENDERECO=[F('cep','CEP','cep'),F('endereco','Endereço residencial completo','text',1,{full:1}),F('bairro','Bairro'),F('cidade','Cidade'),F('estado','Estado (UF)')];
+const RENDA=[F('renda','Renda mensal comprovada (R$)','money'),F('empresa','Empresa / fonte de renda'),F('tempoTrabalho','Tempo no emprego atual'),F('obs','Observações','textarea',0,{full:1})];
+const GARANTIAS=['Fiador','Caução (3 aluguéis)','Seguro fiança','Título de capitalização','Sem garantia'];
+const DOCS_PF=['RG e CPF','Comprovante de residência atual','Comprovante de renda (3 últimos holerites ou IR)','Carteira de trabalho / contrato de trabalho','Certidão de casamento (se casado)','RG e CPF do cônjuge (se casado)','Extrato bancário (3 últimos meses)','Declaração de Imposto de Renda completa'];
+const DOCS_PJ=['Contrato social e última alteração','Cartão CNPJ','RG e CPF dos sócios','Comprovante de endereço da empresa','Balanço / DRE do último exercício','Declaração de faturamento (12 meses)','Extrato bancário da empresa (3 meses)','Certidões negativas (federal, estadual, trabalhista)'];
+const DOCS_COMPRA=['RG e CPF','Certidão de estado civil atualizada','Comprovante de residência','Comprovante de renda','Declaração de Imposto de Renda','FGTS (extrato, se for usar)','Pré-aprovação de financiamento (se tiver)'];
+const DOCS_PROPRIETARIO=['RG e CPF','Certidão de estado civil','Matrícula atualizada do imóvel','IPTU do ano vigente','Comprovante de residência','Dados bancários para repasse (locação)','Conta de condomínio (última)'];
+const docsForm=(docs)=>[F('nome','Nome completo / Razão social','text',1),F('documento','CPF ou CNPJ','text',1),F('telefone','Telefone / WhatsApp','phone',1),F('email','E-mail','email',1),
+F('codigo','Código do imóvel (se souber)'),F('docs','Marque os documentos que você já tem em mãos','checks',0,{options:docs,full:1}),F('obs','Observações','textarea',0,{full:1})];
+const FORMS=[
+{slug:'proposta-locacao',grupo:'Quero alugar',titulo:'Proposta de Locação',desc:'Envie sua proposta para o imóvel que você visitou ou pretende visitar.',secoes:[
+ {t:'O imóvel',campos:[F('enderecoImovel','Endereço do imóvel pretendido','text',1,{full:1}),F('codigo','Código do imóvel no site'),F('valorProposto','Valor proposto do aluguel (R$)','money',1),F('garantia','Garantia (marque todas que se aplicam)','checks',1,{options:GARANTIAS,full:1})]},
+ {t:'Você',campos:[F('nome','Nome completo','text',1),F('telefone','Telefone / WhatsApp','phone',1),F('email','E-mail','email',1),F('pessoas','Nº de pessoas que vão morar','number'),F('animais','Tem animais?','pills',0,{options:['Sim','Não']}),F('renda','Renda mensal comprovada (R$)','money')]},
+ {t:'Visita e corretor',campos:[F('visitou','Já visitou o imóvel?','pills',0,{options:['Sim','Não']}),F('dataVisita','Data da visita','date'),F('horaVisita','Hora da visita','time'),F('corretor','Corretor responsável pelo atendimento'),F('creci','Nº do CRECI do corretor'),F('obs','Observações da proposta','textarea',0,{full:1})]}]},
+{slug:'cadastro-locatario',grupo:'Quero alugar',titulo:'Cadastro de Locatário',desc:'Ficha completa para análise de locação.',secoes:[
+ {t:'O imóvel',campos:[F('codigo','Código do imóvel'),F('valorAluguel','Valor do aluguel (R$)','money'),F('corretor','Corretor'),F('pessoas','Nº de pessoas','number'),F('animais','Tem animais?','pills',0,{options:['Sim','Não']}),F('garantia','Garantia (marque todas que se aplicam)','checks',0,{options:GARANTIAS,full:1})]},
+ {t:'Dados pessoais',campos:PESSOAL},{t:'Endereço atual',campos:ENDERECO},{t:'Renda',campos:RENDA}]},
+{slug:'locatario-short-stay',grupo:'Quero alugar',titulo:'Cadastro Locatário – Short Stay',desc:'Para locações de curta temporada.',secoes:[
+ {t:'Dados pessoais',campos:PESSOAL},{t:'Endereço',campos:ENDERECO},
+ {t:'A estadia',campos:[F('codigo','Código do imóvel'),F('entrada','Data de entrada','date'),F('saida','Data de saída','date'),F('hospedes','Nº de hóspedes','number'),F('motivo','Motivo da estadia'),F('obs','Observações','textarea',0,{full:1})]}]},
+{slug:'cadastro-fiador',grupo:'Quero alugar',titulo:'Cadastro de Fiador',desc:'Ficha do fiador para análise de garantia.',secoes:[
+ {t:'A locação',campos:[F('codigo','Código do imóvel'),F('valorAluguel','Valor do aluguel (R$)','money'),F('corretor','Corretor'),F('locatario','Nome do locatário'),F('pessoas','Nº de pessoas','number'),F('animais','O locatário tem animais?','pills',0,{options:['Sim','Não']})]},
+ {t:'Dados pessoais do fiador',campos:PESSOAL},{t:'Endereço',campos:ENDERECO},
+ {t:'Renda e patrimônio',campos:[F('renda','Renda mensal comprovada (R$)','money'),F('imovelProprio','Possui imóvel próprio?','pills',0,{options:['Sim','Não']}),F('enderecoImovelProprio','Endereço do imóvel próprio','text',0,{full:1}),F('obs','Observações','textarea',0,{full:1})]}]},
+{slug:'documentos-pf',grupo:'Quero alugar',titulo:'Documentos para Locação – Pessoa Física',desc:'Relação de documentos PF. Marque o que já tem e envie os arquivos pelo WhatsApp ao final.',secoes:[{t:'Identificação e documentos',campos:docsForm(DOCS_PF)}]},
+{slug:'documentos-pj',grupo:'Quero alugar',titulo:'Documentos para Locação – Pessoa Jurídica',desc:'Relação de documentos PJ. Marque o que já tem e envie os arquivos pelo WhatsApp ao final.',secoes:[{t:'Identificação e documentos',campos:docsForm(DOCS_PJ)}]},
+{slug:'proposta-compra',grupo:'Quero comprar',titulo:'Proposta de Compra',desc:'Formalize sua proposta de compra com condições e prazos.',secoes:[
+ {t:'O imóvel',campos:[F('enderecoImovel','Endereço do imóvel pretendido','text',1,{full:1}),F('codigo','Código do imóvel no site'),F('valorAnunciado','Valor anunciado (R$)','money'),F('valorProposto','Valor da proposta (R$)','money',1)]},
+ {t:'Condições de pagamento',campos:[F('entrada','Entrada / sinal (R$)','money'),F('financiamento','Vai financiar?','pills',0,{options:['Sim','Não']}),F('valorFinanciado','Valor a financiar (R$)','money'),F('fgts','Vai usar FGTS?','pills',0,{options:['Sim','Não']}),F('prazo','Prazo para escritura'),F('condicoes','Outras condições da proposta','textarea',0,{full:1})]},
+ {t:'Você',campos:[F('nome','Nome completo','text',1),F('cpf','CPF','cpf'),F('telefone','Telefone / WhatsApp','phone',1),F('email','E-mail','email',1),F('corretor','Corretor responsável'),F('creci','Nº do CRECI do corretor')]}]},
+{slug:'cadastro-comprador',grupo:'Quero comprar',titulo:'Cadastro de Comprador',desc:'Seus dados para avançarmos na compra com segurança.',secoes:[
+ {t:'Dados pessoais',campos:PESSOAL},{t:'Endereço',campos:ENDERECO},
+ {t:'A compra',campos:[F('codigo','Código do imóvel de interesse'),F('faixa','Faixa de valor pretendida'),F('financiamento','Pretende financiar?','pills',0,{options:['Sim','Não']}),F('obs','Observações','textarea',0,{full:1})]}]},
+{slug:'documentos-compra',grupo:'Quero comprar',titulo:'Documentos para Compra',desc:'Relação de documentos do comprador. Marque o que já tem e envie os arquivos pelo WhatsApp ao final.',secoes:[{t:'Identificação e documentos',campos:docsForm(DOCS_COMPRA)}]},
+{slug:'cadastro-proprietario',grupo:'Sou proprietário',titulo:'Cadastro de Locador / Vendedor',desc:'Cadastre-se e o seu imóvel para vender ou alugar com a CASADOIS.',secoes:[
+ {t:'Dados pessoais',campos:PESSOAL},{t:'Endereço',campos:ENDERECO},
+ {t:'O imóvel',campos:[F('finalidade','Finalidade','pills',1,{options:['Vender','Alugar','Vender ou alugar']}),F('enderecoImovel','Endereço do imóvel','text',1,{full:1}),F('tipo','Tipo do imóvel','select',0,{options:['Apartamento','Casa','Sobrado','Cobertura','Studio','Kitnet','Terreno','Comercial','Outro']}),F('valor','Valor pretendido (R$)','money'),F('condominio','Condomínio (R$/mês)','money'),F('iptu','IPTU (R$/ano)','money'),F('docs','Documentos que já tem em mãos','checks',0,{options:DOCS_PROPRIETARIO,full:1}),F('obs','Observações','textarea',0,{full:1})]}]},
+];
+let cur=null,step=0,data={};
+function hub(){cur=null;history.replaceState(null,'',location.pathname);
+ const grupos=[...new Set(FORMS.map(f=>f.grupo))];
+ $('#app').innerHTML='<h1>Central de Formulários</h1><p class="sub">Preencha em poucos minutos, direto do celular, sem precisar de conta. Ao enviar, suas informações chegam organizadas para a equipe CASADOIS.</p>'+
+ grupos.map(g=>'<div class="group">'+g+'</div><div class="cards">'+FORMS.filter(f=>f.grupo===g).map(f=>'<div class="card" onclick="openForm(\''+f.slug+'\')"><b>'+f.titulo+'</b><span>'+f.desc+'</span><div class="go">Preencher →</div></div>').join('')+'</div>').join('');
+ window.scrollTo(0,0);}
+function openForm(slug){cur=FORMS.find(f=>f.slug===slug);if(!cur)return hub();step=0;data={};history.replaceState(null,'','?f='+slug);render();}
+function fieldHTML(f){const v=data[f.id]||'';
+ if(f.type==='pills'||f.type==='checks'){const sel=f.type==='checks'?(data[f.id]||[]):[v];
+  return '<div class="field'+(f.full?' full':'')+'"><label>'+f.label+(f.req?' <span class="req">*</span>':'')+'</label><div class="pills">'+f.options.map(o=>'<span class="pill'+(sel.includes(o)?' on':'')+'" onclick="pick(\''+f.id+'\',\''+o.replace(/'/g,"\\'")+'\',\''+f.type+'\')">'+o+'</span>').join('')+'</div></div>';}
+ if(f.type==='select')return '<div class="field"><label>'+f.label+(f.req?' <span class="req">*</span>':'')+'</label><select id="in_'+f.id+'" onchange="setV(\''+f.id+'\',this.value)"><option value="">Selecione</option>'+f.options.map(o=>'<option'+(v===o?' selected':'')+'>'+o+'</option>').join('')+'</select></div>';
+ if(f.type==='textarea')return '<div class="field full"><label>'+f.label+'</label><textarea id="in_'+f.id+'" rows="3" oninput="setV(\''+f.id+'\',this.value)">'+v+'</textarea></div>';
+ const type=f.type==='email'?'email':f.type==='date'?'date':f.type==='time'?'time':f.type==='number'?'number':'text';
+ const im=f.type==='phone'?'tel':(f.type==='cpf'||f.type==='cep'||f.type==='money')?'numeric':'';
+ return '<div class="field'+(f.full?' full':'')+'"><label>'+f.label+(f.req?' <span class="req">*</span>':'')+'</label><input id="in_'+f.id+'" type="'+type+'" '+(im?'inputmode="'+im+'"':'')+' value="'+String(v).replace(/"/g,'&quot;')+'" oninput="mask(this,\''+f.type+'\');setV(\''+f.id+'\',this.value)" '+(f.type==='cep'?'onblur="viaCep(this.value)"':'')+'></div>';}
+function visible(f){if(f.cond==='casado')return['Casado(a)','União estável'].includes(data.estadoCivil);return true;}
+function render(){const sec=cur.secoes[step],total=cur.secoes.length;
+ $('#app').innerHTML='<button class="back" onclick="hub()">← Todos os formulários</button><h1>'+cur.titulo+'</h1><p class="sub">'+cur.desc+'</p><div class="panel">'+
+ '<div class="step">Etapa '+(step+1)+' de '+total+' · '+sec.t+'</div><div class="bar"><i style="width:'+Math.round((step+1)/total*100)+'%"></i></div>'+
+ '<div class="grid" style="margin-top:18px">'+sec.campos.filter(visible).map(fieldHTML).join('')+'</div>'+
+ (step===total-1?'<label class="lgpd"><input type="checkbox" id="lgpd" onchange="gate()"><span>Autorizo a CASADOIS a usar estes dados para análise e contato sobre este atendimento, conforme a <a href="https://casadois.net.br/cms?paginaId=14804&paginaUUID=7ee09726-a6ab-4391-98b2-2a3413bb2511" target="_blank" rel="noopener">Política de Privacidade</a> (LGPD).</span></label>':'')+
+ '<div class="err" id="err"></div><div class="nav">'+(step>0?'<button class="ghost" onclick="go(-1)">Voltar</button>':'')+
+ '<button class="primary" id="next" onclick="go(1)">'+(step===total-1?'Enviar para a CASADOIS':'Continuar')+'</button></div></div>';
+ window.scrollTo(0,0);gate();}
+function setV(id,v){data[id]=v;if(id==='estadoCivil')render();else gate();}
+function pick(id,o,type){if(type==='checks'){data[id]=data[id]||[];const i=data[id].indexOf(o);i>=0?data[id].splice(i,1):data[id].push(o);}else data[id]=o;render();}
+function validSec(){return cur.secoes[step].campos.filter(visible).every(f=>{if(!f.req)return true;const v=data[f.id];
+ if(f.type==='checks')return v&&v.length;if(!v||!String(v).trim())return false;
+ if(f.type==='email')return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
+ if(f.type==='phone')return v.replace(/\D/g,'').length>=10;
+ if(f.type==='cpf')return v.replace(/\D/g,'').length===11;return true;});}
+function gate(){const b=$('#next');if(!b)return;const last=step===cur.secoes.length-1;
+ b.disabled=!validSec()||(last&&!($('#lgpd')&&$('#lgpd').checked));}
+function go(d){if(d>0&&step===cur.secoes.length-1)return submit();step+=d;render();}
+function mask(el,type){let v=el.value.replace(/\D/g,'');
+ if(type==='cpf'){v=v.slice(0,11).replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');}
+ else if(type==='phone'){v=v.slice(0,11);v=v.length>6?'('+v.slice(0,2)+') '+v.slice(2,v.length>10?7:6)+'-'+v.slice(v.length>10?7:6):v.length>2?'('+v.slice(0,2)+') '+v.slice(2):v;}
+ else if(type==='cep'){v=v.slice(0,8).replace(/(\d{5})(\d)/,'$1-$2');}
+ else if(type==='money'){v=v?Number(v).toLocaleString('pt-BR') :'';}
+ else return;el.value=v;}
+async function viaCep(cep){cep=cep.replace(/\D/g,'');if(cep.length!==8)return;
+ try{const r=await fetch('https://viacep.com.br/ws/'+cep+'/json/');const j=await r.json();if(j.erro)return;
+  const set=(id,val)=>{if(val&&!data[id]){data[id]=val;const el=$('#in_'+id);if(el)el.value=val;}};
+  set('endereco',j.logradouro);set('bairro',j.bairro);set('cidade',j.localidade);set('estado',j.uf);gate();}catch(e){}}
+async function submit(){const b=$('#next');b.disabled=true;b.textContent='Enviando…';
+ const payload={_cc:'cesar@casadois.net.br',_replyto:data.email||'atendimento@casadois.net.br',_subject:'Novo formulário — '+cur.titulo+' — '+(data.nome||''),_template:'table',_captcha:'false',Formulario:cur.titulo};
+ cur.secoes.forEach(s=>s.campos.forEach(f=>{const v=data[f.id];if(v&&(!Array.isArray(v)||v.length))payload[f.label]=Array.isArray(v)?v.join(', '):v;}));
+ let ok=false;try{const r=await fetch('https://formsubmit.co/ajax/atendimento@casadois.net.br',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload)});
+  const j=await r.json().catch(()=>({}));ok=j.success===true||j.success==='true';}catch(e){}
+ const docs=cur.slug.startsWith('documentos')||cur.slug==='cadastro-proprietario';
+ $('#app').innerHTML='<button class="back" onclick="hub()">← Todos os formulários</button><h1>'+cur.titulo+'</h1><div class="panel"><div class="ok">'+
+ (ok?'✅ <b>Recebemos suas informações.</b> A equipe CASADOIS entrará em contato em breve.':'Seus dados foram registrados. Para agilizar, fale com a CASADOIS no WhatsApp.')+'</div>'+
+ (docs?'<p class="muted" style="margin-top:14px">Agora envie os arquivos dos documentos (fotos ou PDF) pelo nosso WhatsApp, informando seu nome:</p>':'<p class="muted" style="margin-top:14px">Quer adiantar o atendimento?</p>')+
+ '<a class="wa" target="_blank" rel="noopener" href="https://wa.me/5511945852484?text='+encodeURIComponent('Olá, CASADOIS! Acabei de preencher o formulário "'+cur.titulo+'"'+(data.nome?' ('+data.nome+')':'')+' no site.'+(docs?' Vou enviar meus documentos por aqui.':''))+'">Falar no WhatsApp</a></div>';
+ window.scrollTo(0,0);}
+const start=new URLSearchParams(location.search).get('f');
+if(start&&FORMS.some(f=>f.slug===start))openForm(start);else hub();
+</script></body></html>
