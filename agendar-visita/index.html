@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agendamento de Visita | CASADOIS</title>
+<meta name="description" content="Ferramenta interna CASADOIS: gere o texto de agendamento de visita com Google Maps e Google Agenda e envie para o seu WhatsApp.">
+<link rel="canonical" href="https://casadoisimoveis.com.br/agendar-visita/"><link rel="icon" href="../logo.png">
+<style>
+:root{--gold:#9C6D05;--gold2:#C8A858;--gold3:#D8B868;--dark:#363636;--beige:#F7F1E3;--line:#E4D9BE}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(180deg,#FBF7EC,#F3EAD2);color:var(--dark)}
+header{background:#2B2B2B;padding:14px 20px;display:flex;align-items:center;gap:16px}
+header img{height:52px;background:#fff;border-radius:10px;padding:4px 10px}
+header .t{color:#fff;font-weight:700;letter-spacing:.04em}header .s{color:var(--gold3);font-size:13px}
+main{max-width:880px;margin:0 auto;padding:26px 16px 60px}
+h1{font-size:30px;margin:8px 0 6px}.sub{color:#6B6250;margin:0 0 22px;line-height:1.5}
+.group{font-size:17px;font-weight:850;letter-spacing:.1em;text-transform:uppercase;color:#fff;background:linear-gradient(135deg,#2B2B2B,#4A3A10);border:1.5px solid var(--gold2);border-radius:14px;padding:14px 18px;margin:30px 0 14px;box-shadow:0 8px 20px rgba(80,60,0,.22),inset 0 1px 0 rgba(216,184,104,.5)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 6px 24px rgba(80,60,0,.08)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:640px){.grid{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}
+label{font-weight:650;font-size:14px}label .req{color:var(--gold)}
+input,select,textarea{padding:13px 14px;border:1.5px solid #D9CCA6;border-radius:12px;font-size:16px;background:#FFFDF7;width:100%}
+input:focus,select:focus{outline:2px solid var(--gold3);border-color:var(--gold)}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{border:1.5px solid #D9CCA6;background:#FFFDF7;border-radius:99px;padding:10px 16px;cursor:pointer;font-size:15px}
+.pill.on{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:700}
+.nav{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
+button,a.btn{border:0;border-radius:14px;padding:15px 22px;font-size:16px;font-weight:750;cursor:pointer;text-decoration:none;text-align:center}
+.primary{background:linear-gradient(135deg,var(--gold),#B8860B);color:#fff;flex:1}
+.primary:disabled{opacity:.45;cursor:not-allowed}
+.wa{background:#1FA855;color:#fff;flex:1}
+.ghost{background:#fff;border:1.5px solid #D9CCA6;color:var(--dark)}
+pre{white-space:pre-wrap;word-break:break-word;background:#FFFDF7;border:1.5px solid var(--line);border-radius:14px;padding:18px;font-family:inherit;font-size:15px;line-height:1.6;margin:0}
+.muted{color:#6B6250;font-size:14px;line-height:1.55}
+footer{text-align:center;color:#8A7D5C;font-size:13px;padding:24px;line-height:1.7}
+</style></head><body>
+<header><a href="https://casadois.net.br/" title="Voltar ao site principal da CASADOIS"><img src="../logo.png" alt="CASADOIS"></a>
+<div><div class="t">CASADOIS</div><div class="s">Consultoria Imobiliária · CRECI/SP 47295-J</div></div></header>
+<main>
+<h1>Agendamento de Visita</h1>
+<p class="sub">Ferramenta do corretor: preencha, confira a prévia e toque em <b>Agendar</b> para receber o texto pronto no seu WhatsApp, com link do Google Maps e botão para incluir na Google Agenda.</p>
+
+<div class="group">O imóvel</div>
+<div class="panel"><div class="grid">
+<div class="field full"><label>Endereço (rua e número) <span class="req">*</span></label><input id="endereco" placeholder="Ex.: R. Humberto I, 500" oninput="upd()"></div>
+<div class="field"><label>Bairro <span class="req">*</span></label><input id="bairro" placeholder="Ex.: Vila Mariana" oninput="upd()"></div>
+<div class="field"><label>Condomínio / Edifício</label><input id="condominio" placeholder="Ex.: Condomínio Edifício Lausanne" oninput="upd()"></div>
+<div class="field"><label>Cidade</label><input id="cidade" value="São Paulo" oninput="upd()"></div>
+<div class="field"><label>UF</label><input id="uf" value="SP" maxlength="2" oninput="upd()"></div>
+<div class="field"><label>CEP</label><input id="cep" inputmode="numeric" placeholder="04018-031" oninput="maskCep(this);upd()" onblur="viaCep(this.value)"></div>
+<div class="field"><label>Código do imóvel (Ref.)</label><input id="codigo" placeholder="Ex.: AP0626024" oninput="upd()"></div>
+</div></div>
+
+<div class="group">Data e hora</div>
+<div class="panel"><div class="grid">
+<div class="field"><label>Data da visita <span class="req">*</span></label><input id="data" type="date" onchange="upd()"></div>
+<div class="field"><label>Horário <span class="req">*</span></label><input id="hora" type="time" onchange="upd()"></div>
+<div class="field"><label>Duração</label><select id="duracao" onchange="upd()"><option value="30">30 minutos</option><option value="60" selected>1 hora</option><option value="90">1h30</option><option value="120">2 horas</option></select></div>
+<div class="field"><label>Tipo de visita</label><div class="pills" id="tipoPills">
+<span class="pill on" data-v="Visita Presencial" onclick="pickTipo(this)">Presencial</span>
+<span class="pill" data-v="Visita Virtual" onclick="pickTipo(this)">Virtual</span></div></div>
+</div></div>
+
+<div class="group">Cliente</div>
+<div class="panel"><div class="grid">
+<div class="field full"><label>Nome do cliente <span class="req">*</span></label><input id="cliente" oninput="upd()"></div>
+<div class="field"><label>Telefone / WhatsApp do cliente</label><input id="clienteFone" inputmode="tel" placeholder="(11) 99999-9999" oninput="maskPhone(this);upd()"></div>
+<div class="field"><label>E-mail do cliente</label><input id="clienteEmail" type="email" oninput="upd()"></div>
+<div class="field"><label>RG / CPF do cliente</label><input id="clienteDoc" oninput="upd()"></div>
+<div class="field"><label>Observações</label><input id="obs" placeholder="Ex.: levar documento com foto" oninput="upd()"></div>
+</div></div>
+
+<div class="group">Corretor</div>
+<div class="panel"><div class="grid">
+<div class="field full"><label>Nome do corretor <span class="req">*</span></label><input id="corretor" oninput="upd()"></div>
+<div class="field"><label>Telefone / WhatsApp do corretor <span class="req">*</span></label><input id="corretorFone" inputmode="tel" placeholder="(11) 99999-9999" oninput="maskPhone(this);upd()"></div>
+<div class="field"><label>CRECI do corretor</label><input id="creci" placeholder="Ex.: 338037-F" oninput="upd()"></div>
+<div class="field full"><label>Enviar o agendamento para o WhatsApp (seu número pessoal) <span class="req">*</span></label><input id="destino" inputmode="tel" placeholder="Mesmo do corretor, se deixar em branco" oninput="maskPhone(this);upd()"></div>
+</div></div>
+
+<div class="group">Prévia do texto</div>
+<div class="panel">
+<pre id="preview">Preencha os campos acima para gerar o texto do agendamento.</pre>
+<div class="nav">
+<button class="primary" id="agendar" disabled onclick="agendar()">📲 Agendar — enviar para meu WhatsApp</button>
+<button class="ghost" onclick="copiar(this)">Copiar texto</button>
+</div>
+<p class="muted" style="margin-top:14px">Ao tocar em Agendar, o WhatsApp abre com o texto pronto para o número informado — é só enviar. De lá, você encaminha para o cliente e para a portaria, se precisar.</p>
+</div>
+</main>
+<footer>CASADOIS Consultoria Imobiliária Ltda · CNPJ 47.930.965/0001-47<br>Av. Conselheiro Rodrigues Alves, 780 – Vila Mariana, São Paulo/SP · WhatsApp (11) 94585-2484</footer>
+<script>
+const $=id=>document.getElementById(id);
+let tipo='Visita Presencial';
+function pickTipo(el){document.querySelectorAll('#tipoPills .pill').forEach(p=>p.classList.remove('on'));el.classList.add('on');tipo=el.dataset.v;upd();}
+function maskPhone(el){let v=el.value.replace(/\D/g,'').slice(0,11);
+ el.value=v.length>6?'('+v.slice(0,2)+') '+v.slice(2,v.length>10?7:6)+'-'+v.slice(v.length>10?7:6):v.length>2?'('+v.slice(0,2)+') '+v.slice(2):v;}
+function maskCep(el){let v=el.value.replace(/\D/g,'').slice(0,8);el.value=v.length>5?v.slice(0,5)+'-'+v.slice(5):v;}
+async function viaCep(cep){cep=cep.replace(/\D/g,'');if(cep.length!==8)return;
+ try{const r=await fetch('https://viacep.com.br/ws/'+cep+'/json/');const j=await r.json();if(j.erro)return;
+  if(j.logradouro&&!$('endereco').value)$('endereco').value=j.logradouro;
+  if(j.bairro&&!$('bairro').value)$('bairro').value=j.bairro;
+  if(j.localidade)$('cidade').value=j.localidade;if(j.uf)$('uf').value=j.uf;upd();}catch(e){}}
+const DIAS=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+function pad(n){return String(n).padStart(2,'0');}
+function build(){
+ const endereco=$('endereco').value.trim(),bairro=$('bairro').value.trim(),cond=$('condominio').value.trim(),
+ cidade=$('cidade').value.trim()||'São Paulo',uf=$('uf').value.trim()||'SP',cep=$('cep').value.trim(),codigo=$('codigo').value.trim(),
+ data=$('data').value,hora=$('hora').value,dur=+$('duracao').value,
+ cliente=$('cliente').value.trim(),cFone=$('clienteFone').value.trim(),cEmail=$('clienteEmail').value.trim(),cDoc=$('clienteDoc').value.trim(),obs=$('obs').value.trim(),
+ corretor=$('corretor').value.trim(),corFone=$('corretorFone').value.trim(),creci=$('creci').value.trim();
+ const destino=($('destino').value.trim()||corFone).replace(/\D/g,'');
+ const ok=endereco&&bairro&&data&&hora&&cliente&&corretor&&destino.length>=10;
+ if(!ok)return{ok:false};
+ const [y,m,d]=data.split('-').map(Number),[hh,mm]=hora.split(':').map(Number);
+ const ini=new Date(y,m-1,d,hh,mm),fim=new Date(ini.getTime()+dur*60000);
+ const fmt=dt=>dt.getFullYear()+pad(dt.getMonth()+1)+pad(dt.getDate())+'T'+pad(dt.getHours())+pad(dt.getMinutes())+'00';
+ const local=endereco+' - '+bairro+', '+cidade+' - '+uf+(cep?', '+cep:'');
+ const maps='https://maps.google.com/?q='+encodeURIComponent(local);
+ const titulo='Visita - '+(cond||endereco+(codigo?' ('+codigo+')':''));
+ const cal='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(titulo)+'&dates='+fmt(ini)+'/'+fmt(fim)+'&location='+encodeURIComponent(local)+'&ctz=America/Sao_Paulo';
+ const clienteInfo=[cFone,cEmail,cDoc?('RG/CPF: '+cDoc):'',tipo].filter(Boolean).join(' | ');
+ let t='*Agendamento de Visita*\n\n';
+ t+='📍 '+endereco+' - '+bairro+'\n'+cidade+' - '+uf+(cep?', '+cep:'')+(cond?' ('+cond+')':'')+(codigo?'\nRef.: '+codigo:'')+'\n\n';
+ t+='🔗 Link do Google Maps:\n'+maps+'\n\n';
+ t+='📆 '+DIAS[ini.getDay()]+', '+pad(d)+'/'+pad(m)+'/'+y+'\n';
+ t+='🕙 Horário: '+hh+'h'+(mm?pad(mm):'')+'\n\n';
+ t+='Incluir na agenda:\n'+cal+'\n\n';
+ t+='👤 Cliente:\n'+cliente+(clienteInfo?' ('+clienteInfo+')':'')+'\n\n';
+ t+='🧑‍💼 Corretor:\n'+corretor+(corFone?' ('+corFone+')':'')+(creci?' - CRECI '+creci:'')+'\n';
+ if(obs)t+='\n📝 Observações: '+obs+'\n';
+ t+='\n⚠️ Caso haja qualquer contratempo ou imprevisto, pedimos a gentileza de avisar com antecedência para que possamos reagendar a visita sem dificuldades';
+ return{ok:true,texto:t,destino:destino.length<=11?'55'+destino:destino};}
+function upd(){const r=build();
+ $('preview').textContent=r.ok?r.texto:'Preencha os campos obrigatórios (*) para gerar o texto do agendamento.';
+ $('agendar').disabled=!r.ok;}
+function agendar(){const r=build();if(!r.ok)return;
+ window.open('https://wa.me/'+r.destino+'?text='+encodeURIComponent(r.texto),'_blank');}
+async function copiar(btn){const r=build();if(!r.ok)return;
+ try{await navigator.clipboard.writeText(r.texto);btn.textContent='✅ Copiado';setTimeout(()=>btn.textContent='Copiar texto',2000);}catch(e){}}
+upd();
+</script></body></html>
