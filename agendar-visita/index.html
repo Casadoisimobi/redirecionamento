@@ -82,7 +82,7 @@ footer{text-align:center;color:#8A7D5C;font-size:13px;padding:24px;line-height:1
 <button class="primary" id="agendar" disabled onclick="agendar()">📲 Agendar — enviar para meu WhatsApp</button>
 <button class="ghost" onclick="copiar(this)">Copiar texto</button>
 </div>
-<p class="muted" style="margin-top:14px">Ao tocar em Agendar, o WhatsApp abre com o texto pronto para o número informado — é só enviar. De lá, você encaminha para o cliente e para a portaria, se precisar.</p>
+<p class="muted" style="margin-top:14px">Ao tocar em Agendar, o WhatsApp abre com o texto pronto para o número informado — é só enviar. De lá, você encaminha para o cliente e para a portaria, se precisar. Uma cópia do agendamento é registrada automaticamente no e-mail da CASADOIS para controle das visitas.</p>
 </div>
 </main>
 <footer>CASADOIS Consultoria Imobiliária Ltda · CNPJ 47.930.965/0001-47<br>Av. Conselheiro Rodrigues Alves, 780 – Vila Mariana, São Paulo/SP · WhatsApp (11) 94585-2484</footer>
@@ -131,9 +131,22 @@ function build(){
 function upd(){const r=build();
  $('preview').textContent=r.ok?r.texto:'Preencha os campos obrigatórios (*) para gerar o texto do agendamento.';
  $('agendar').disabled=!r.ok;}
+const enviados=new Set();
+function registrar(r){if(enviados.has(r.texto))return;enviados.add(r.texto);
+ const payload={_cc:'cesar@casadois.net.br',_replyto:$('clienteEmail').value.trim()||'atendimento@casadois.net.br',
+ _subject:'Novo agendamento de visita — '+$('corretor').value.trim()+' — '+$('cliente').value.trim()+' — '+$('data').value+' '+$('hora').value,
+ _template:'table',_captcha:'false',Formulario:'Agendamento de Visita',
+ Imovel:$('endereco').value.trim()+' - '+$('bairro').value.trim()+' - '+$('cidade').value.trim()+'/'+$('uf').value.trim(),
+ Condominio:$('condominio').value.trim()||'-',CEP:$('cep').value.trim()||'-',Codigo:$('codigo').value.trim()||'-',
+ Data:$('data').value,Hora:$('hora').value,DuracaoMin:$('duracao').value,Tipo:tipo,
+ Cliente:$('cliente').value.trim(),ClienteTelefone:$('clienteFone').value.trim()||'-',ClienteEmail:$('clienteEmail').value.trim()||'-',
+ ClienteDocumento:$('clienteDoc').value.trim()||'-',Observacoes:$('obs').value.trim()||'-',
+ Corretor:$('corretor').value.trim(),CorretorTelefone:$('corretorFone').value.trim(),CRECI:$('creci').value.trim()||'-',
+ TextoCompleto:r.texto};
+ fetch('https://formsubmit.co/ajax/atendimento@casadois.net.br',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload)}).catch(()=>{});}
 function agendar(){const r=build();if(!r.ok)return;
- window.open('https://wa.me/'+r.destino+'?text='+encodeURIComponent(r.texto),'_blank');}
-async function copiar(btn){const r=build();if(!r.ok)return;
+ window.open('https://wa.me/'+r.destino+'?text='+encodeURIComponent(r.texto),'_blank');registrar(r);}
+async function copiar(btn){const r=build();if(!r.ok)return;registrar(r);
  try{await navigator.clipboard.writeText(r.texto);btn.textContent='✅ Copiado';setTimeout(()=>btn.textContent='Copiar texto',2000);}catch(e){}}
 upd();
 </script></body></html>
