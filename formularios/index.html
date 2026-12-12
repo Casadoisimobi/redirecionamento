@@ -67,12 +67,9 @@ const FORMS=[
  {t:'O imóvel',campos:[F('enderecoImovel','Endereço do imóvel pretendido','text',1,{full:1}),F('codigo','Código do imóvel no site'),F('valorProposto','Valor proposto do aluguel (R$)','money',1),F('garantia','Garantia (marque todas que se aplicam)','checks',1,{options:GARANTIAS,full:1})]},
  {t:'Você',campos:[F('nome','Nome completo','text',1),F('telefone','Telefone / WhatsApp','phone',1),F('email','E-mail','email',1),F('pessoas','Nº de pessoas que vão morar','number'),F('animais','Tem animais?','pills',0,{options:['Sim','Não']}),F('renda','Renda mensal comprovada (R$)','money')]},
  {t:'Visita e corretor',campos:[F('visitou','Já visitou o imóvel?','pills',0,{options:['Sim','Não']}),F('dataVisita','Data da visita','date'),F('horaVisita','Hora da visita','time'),F('corretor','Corretor responsável pelo atendimento'),F('creci','Nº do CRECI do corretor'),F('obs','Observações da proposta','textarea',0,{full:1})]}]},
-{slug:'cadastro-locatario',grupo:'Quero alugar',titulo:'Cadastro de Locatário',desc:'Ficha completa para análise de locação.',secoes:[
- {t:'O imóvel',campos:[F('codigo','Código do imóvel'),F('valorAluguel','Valor do aluguel (R$)','money'),F('corretor','Corretor'),F('pessoas','Nº de pessoas','number'),F('animais','Tem animais?','pills',0,{options:['Sim','Não']}),F('garantia','Garantia (marque todas que se aplicam)','checks',0,{options:GARANTIAS,full:1})]},
+{slug:'cadastro-locatario',grupo:'Quero alugar',titulo:'Cadastro de Locatário',desc:'Ficha única para locação padrão e short stay.',secoes:[
+ {t:'O imóvel',campos:[F('tipoLocacao','Tipo de locação','pills',1,{options:['Locação padrão','Short Stay'],full:1}),F('codigo','Código do imóvel'),F('valorAluguel','Valor do aluguel (R$)','money'),F('corretor','Corretor'),F('pessoas','Nº de pessoas','number'),F('animais','Tem animais?','pills',0,{options:['Sim','Não']}),F('garantia','Garantia (marque todas que se aplicam)','checks',0,{options:GARANTIAS,full:1}),F('entrada','Data de entrada','date',0,{cond:'short'}),F('saida','Data de saída','date',0,{cond:'short'}),F('hospedes','Nº de hóspedes','number',0,{cond:'short'}),F('motivo','Motivo da estadia','text',0,{cond:'short'})]},
  {t:'Dados pessoais',campos:PESSOAL},{t:'Endereço atual',campos:ENDERECO},{t:'Renda',campos:RENDA}]},
-{slug:'locatario-short-stay',grupo:'Quero alugar',titulo:'Cadastro Locatário – Short Stay',desc:'Para locações de curta temporada.',secoes:[
- {t:'Dados pessoais',campos:PESSOAL},{t:'Endereço',campos:ENDERECO},
- {t:'A estadia',campos:[F('codigo','Código do imóvel'),F('entrada','Data de entrada','date'),F('saida','Data de saída','date'),F('hospedes','Nº de hóspedes','number'),F('motivo','Motivo da estadia'),F('obs','Observações','textarea',0,{full:1})]}]},
 {slug:'cadastro-fiador',grupo:'Quero alugar',titulo:'Cadastro de Fiador',desc:'Ficha do fiador para análise de garantia.',secoes:[
  {t:'A locação',campos:[F('codigo','Código do imóvel'),F('valorAluguel','Valor do aluguel (R$)','money'),F('corretor','Corretor'),F('locatario','Nome do locatário'),F('pessoas','Nº de pessoas','number'),F('animais','O locatário tem animais?','pills',0,{options:['Sim','Não']})]},
  {t:'Dados pessoais do fiador',campos:PESSOAL},{t:'Endereço',campos:ENDERECO},
@@ -106,7 +103,7 @@ function fieldHTML(f){const v=data[f.id]||'';
  const type=f.type==='email'?'email':f.type==='date'?'date':f.type==='time'?'time':f.type==='number'?'number':'text';
  const im=f.type==='phone'?'tel':(f.type==='cpf'||f.type==='cep'||f.type==='money')?'numeric':'';
  return '<div class="field'+(f.full?' full':'')+'"><label>'+f.label+(f.req?' <span class="req">*</span>':'')+'</label><input id="in_'+f.id+'" type="'+type+'" '+(im?'inputmode="'+im+'"':'')+' value="'+String(v).replace(/"/g,'&quot;')+'" oninput="mask(this,\''+f.type+'\');setV(\''+f.id+'\',this.value)" '+(f.type==='cep'?'onblur="viaCep(this.value)"':'')+'></div>';}
-function visible(f){if(f.cond==='casado')return['Casado(a)','União estável'].includes(data.estadoCivil);return true;}
+function visible(f){if(f.cond==='short')return data.tipoLocacao==='Short Stay';if(f.cond==='casado')return['Casado(a)','União estável'].includes(data.estadoCivil);return true;}
 function render(){const sec=cur.secoes[step],total=cur.secoes.length;
  $('#app').innerHTML='<button class="back" onclick="hub()">← Todos os formulários</button><h1>'+cur.titulo+'</h1><p class="sub">'+cur.desc+'</p><div class="panel">'+
  '<div class="step">Etapa '+(step+1)+' de '+total+' · '+sec.t+'</div><div class="bar"><i style="width:'+Math.round((step+1)/total*100)+'%"></i></div>'+
