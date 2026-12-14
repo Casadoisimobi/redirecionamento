@@ -143,15 +143,15 @@ function render(keepScroll){const ss=secs();if(step>=ss.length)step=ss.length-1;
  '<div class="err" id="err"></div><div class="nav">'+(step>0?'<button class="ghost" onclick="go(-1)">Voltar</button>':'')+
  '<button class="primary" id="next" onclick="go(1)">'+(step===total-1?'Enviar para a CASADOIS':'Continuar')+'</button></div></div>';
  window.scrollTo(0,y);gate();}
-function setV(id,v){data[id]=v;if(['estadoCivil','situacaoProfissional'].includes(id))render(true);else gate();}
-function pick(id,o,type){if(type==='checks'){data[id]=data[id]||[];const i=data[id].indexOf(o);i>=0?data[id].splice(i,1):data[id].push(o);}else data[id]=o;render(true);}
+function setV(id,v){syncDOM();data[id]=v;if(['estadoCivil','situacaoProfissional'].includes(id))render(true);else gate();}
+function pick(id,o,type){syncDOM();if(type==='checks'){data[id]=data[id]||[];const i=data[id].indexOf(o);i>=0?data[id].splice(i,1):data[id].push(o);}else data[id]=o;render(true);}
 function fieldOk(f){if(!f.req)return true;const v=data[f.id];
  if(f.type==='checks')return !!(v&&v.length);if(!v||!String(v).trim())return false;
  if(f.type==='email')return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
  if(f.type==='phone')return v.replace(/\D/g,'').length>=10;
  if(f.type==='cpf')return v.replace(/\D/g,'').length===11;return true;}
 function validSec(){return secs()[step].campos.filter(visible).every(fieldOk);}
-function syncDOM(){document.querySelectorAll('[id^="in_"]').forEach(el=>{if(el.value)data[el.id.slice(3)]=el.value;});}
+function syncDOM(){document.querySelectorAll('[id^="in_"]').forEach(el=>{data[el.id.slice(3)]=el.value;});}
 function gate(){const b=$('#next');if(!b)return;syncDOM();const last=step===secs().length-1;
  const missing=secs()[step].campos.filter(visible).filter(f=>!fieldOk(f));
  missing.forEach(f=>{const el=$('#in_'+f.id);if(el&&el.style)el.style.borderColor='#B3261E';});
@@ -162,7 +162,7 @@ function gate(){const b=$('#next');if(!b)return;syncDOM();const last=step===secs
   if(last&&!lgpdOk)parts.push('aceite do termo de privacidade (LGPD)');
   err.textContent=parts.length?'Para continuar, preencha: '+parts.join(' · '):'';}
  b.disabled=missing.length>0||!lgpdOk;}
-function go(d){if(d>0&&step===secs().length-1)return submit();step+=d;render();}
+function go(d){syncDOM();if(d>0&&step===secs().length-1)return submit();step+=d;render();}
 function mask(el,type){let v=el.value.replace(/\D/g,'');
  if(type==='cpf'){v=v.slice(0,11).replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');}
  else if(type==='phone'){v=v.slice(0,11);v=v.length>6?'('+v.slice(0,2)+') '+v.slice(2,v.length>10?7:6)+'-'+v.slice(v.length>10?7:6):v.length>2?'('+v.slice(0,2)+') '+v.slice(2):v;}
@@ -177,9 +177,15 @@ async function viaCep(cep,fieldId){cep=cep.replace(/\D/g,'');if(cep.length!==8)r
   else if(fieldId==='cepImovel'){set('bairroImovel',j.bairro);set('cidadeImovel',j.localidade);}
   else{set('endereco',j.logradouro);set('bairro',j.bairro);set('cidade',j.localidade);set('estado',j.uf);}
   gate();}catch(e){}}
-async function submit(){const b=$('#next');b.disabled=true;b.textContent='Enviando…';
- const payload={_cc:'cesar@casadois.net.br',_replyto:data.email||'atendimento@casadois.net.br',_subject:'Novo formulário — '+cur.titulo+' — '+(data.nome||''),_template:'table',_captcha:'false',Formulario:cur.titulo};
- cur.secoes.filter(s=>!s.cond||visible({cond:s.cond})).forEach(s=>s.campos.filter(visible).forEach(f=>{const v=data[f.id];if(f.type!=='info'&&v&&(!Array.isArray(v)||v.length))payload[f.label]=Array.isArray(v)?v.join(', '):v;}));
+async function submit(){syncDOM();const b=$('#next');b.disabled=true;b.textContent='Enviando…';
+ const payload={_cc:'cesar@casadois.net.br',_replyto:data.email||'atendimento@casadois.net.br',_subject:'Novo formulário — '+cur.titulo+' — '+(data.nome||''),_template:'table',_captcha:'false','Formulário':cur.titulo};
+ let infoN=0;
+ secs().forEach(s=>s.campos.filter(visible).forEach(f=>{
+  if(f.type==='info'){infoN++;payload['Informação exibida ao cliente'+(infoN>1?' ('+infoN+')':'')]=f.label;return;}
+  const v=data[f.id];
+  const val=Array.isArray(v)?(v.length?v.join(', '):'— (nenhum marcado)'):(v&&String(v).trim()?v:'— (não informado)');
+  let key=f.label;if(key in payload)key=s.t+' — '+f.label;let n=2;while(key in payload)key=s.t+' — '+f.label+' ('+(n++)+')';
+  payload[key]=val;}));
  let ok=false;try{const r=await fetch('https://formsubmit.co/ajax/atendimento@casadois.net.br',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload)});
   const j=await r.json().catch(()=>({}));ok=j.success===true||j.success==='true';}catch(e){}
  const docs=cur.slug.startsWith('documentos')||cur.slug==='cadastro-proprietario';
