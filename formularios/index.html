@@ -55,6 +55,10 @@ F('regime','Regime de casamento','select',0,{options:['Comunhão parcial de bens
 F('profissao','Profissão'),F('telefone','Telefone / WhatsApp','phone',1),F('email','E-mail','email',1)];
 const ENDERECO=[F('cep','CEP','cep'),F('endereco','Endereço residencial completo','text',1,{full:1}),F('bairro','Bairro'),F('cidade','Cidade'),F('estado','Estado (UF)')];
 const RENDA=[F('renda','Renda mensal comprovada (R$)','money'),F('empresa','Empresa / fonte de renda'),F('tempoTrabalho','Tempo no emprego atual'),F('obs','Observações','textarea',0,{full:1})];
+const CONJUGE=[F('conjugeNome','Cônjuge — Nome completo','text',1),F('conjugeCpf','Cônjuge — CPF','cpf',1),F('conjugeRg','Cônjuge — RG'),F('conjugeNascimento','Cônjuge — Data de nascimento','date'),F('conjugeNacionalidade','Cônjuge — Nacionalidade'),F('conjugeNaturalidade','Cônjuge — Naturalidade (cidade/UF)'),F('conjugeProfissao','Cônjuge — Profissão'),F('conjugeTelefone','Cônjuge — Telefone / WhatsApp','phone'),F('conjugeEmail','Cônjuge — E-mail','email')];
+const bancario=(req=0)=>[F('banco','Banco','text',req),F('agencia','Agência','text',req),F('conta','Conta com dígito','text',req),F('pix','Chave Pix')];
+const CAPITALIZACAO=F('valorCapitalizacao','Valor proposto para o título de capitalização (R$)','money',0,{cond:'capitalizacao'});
+const MULTA=[F('isencaoMulta','Solicita isenção de multa rescisória?','pills',0,{options:['Sim','Não']}),F('prazoMulta','Prazo proposto para a isenção (ex.: após 12 meses de contrato)','text',0,{cond:'multa',full:1})];
 const GARANTIAS=['Fiador','Caução (3 aluguéis)','Seguro fiança','Título de capitalização','Sem garantia'];
 const DOCS_PF=['RG e CPF','Comprovante de residência atual','Comprovante de renda (3 últimos holerites ou IR)','Carteira de trabalho / contrato de trabalho','Certidão de casamento (se casado)','RG e CPF do cônjuge (se casado)','Extrato bancário (3 últimos meses)','Declaração de Imposto de Renda completa'];
 const DOCS_PJ=['Contrato social e última alteração','Cartão CNPJ','RG e CPF dos sócios','Comprovante de endereço da empresa','Balanço / DRE do último exercício','Declaração de faturamento (12 meses)','Extrato bancário da empresa (3 meses)','Certidões negativas (federal, estadual, trabalhista)'];
@@ -64,15 +68,18 @@ const docsForm=(docs)=>[F('nome','Nome completo / Razão social','text',1),F('do
 F('codigo','Código do imóvel (se souber)'),F('docs','Marque os documentos que você já tem em mãos','checks',0,{options:docs,full:1}),F('obs','Observações','textarea',0,{full:1})];
 const FORMS=[
 {slug:'proposta-locacao',grupo:'Quero alugar',titulo:'Proposta de Locação',desc:'Envie sua proposta para o imóvel que você visitou ou pretende visitar.',secoes:[
- {t:'O imóvel',campos:[F('enderecoImovel','Endereço do imóvel pretendido','text',1,{full:1}),F('codigo','Código do imóvel no site'),F('valorProposto','Valor proposto do aluguel (R$)','money',1),F('garantia','Garantia (marque todas que se aplicam)','checks',1,{options:GARANTIAS,full:1})]},
+ {t:'O imóvel',campos:[F('enderecoImovel','Endereço do imóvel pretendido','text',1,{full:1}),F('codigo','Código do imóvel no site'),F('valorProposto','Valor proposto do aluguel (R$)','money',1),F('garantia','Garantia (marque todas que se aplicam)','checks',1,{options:GARANTIAS,full:1}),CAPITALIZACAO,...MULTA]},
  {t:'Você',campos:[F('nome','Nome completo','text',1),F('telefone','Telefone / WhatsApp','phone',1),F('email','E-mail','email',1),F('pessoas','Nº de pessoas que vão morar','number'),F('animais','Tem animais?','pills',0,{options:['Sim','Não']}),F('renda','Renda mensal comprovada (R$)','money')]},
  {t:'Visita e corretor',campos:[F('visitou','Já visitou o imóvel?','pills',0,{options:['Sim','Não']}),F('dataVisita','Data da visita','date'),F('horaVisita','Hora da visita','time'),F('corretor','Corretor responsável pelo atendimento'),F('creci','Nº do CRECI do corretor'),F('obs','Observações da proposta','textarea',0,{full:1})]}]},
 {slug:'cadastro-locatario',grupo:'Quero alugar',titulo:'Cadastro de Locatário',desc:'Ficha única para locação padrão e short stay.',secoes:[
- {t:'O imóvel',campos:[F('tipoLocacao','Tipo de locação','pills',1,{options:['Locação padrão','Short Stay'],full:1}),F('codigo','Código do imóvel'),F('valorAluguel','Valor do aluguel (R$)','money'),F('corretor','Corretor'),F('pessoas','Nº de pessoas','number'),F('animais','Tem animais?','pills',0,{options:['Sim','Não']}),F('garantia','Garantia (marque todas que se aplicam)','checks',0,{options:GARANTIAS,full:1}),F('entrada','Data de entrada','date',0,{cond:'short'}),F('saida','Data de saída','date',0,{cond:'short'}),F('hospedes','Nº de hóspedes','number',0,{cond:'short'}),F('motivo','Motivo da estadia','text',0,{cond:'short'})]},
- {t:'Dados pessoais',campos:PESSOAL},{t:'Endereço atual',campos:ENDERECO},{t:'Renda',campos:RENDA}]},
+ {t:'O imóvel',campos:[F('tipoLocacao','Tipo de locação','pills',1,{options:['Locação padrão','Short Stay'],full:1}),F('codigo','Código do imóvel'),F('valorAluguel','Valor do aluguel (R$)','money'),F('corretor','Corretor'),F('pessoas','Nº de pessoas','number'),F('animais','Tem animais?','pills',0,{options:['Sim','Não']}),F('garantia','Garantia (marque todas que se aplicam)','checks',0,{options:GARANTIAS,full:1}),CAPITALIZACAO,...MULTA,F('entrada','Data de entrada','date',0,{cond:'short'}),F('saida','Data de saída','date',0,{cond:'short'}),F('hospedes','Nº de hóspedes','number',0,{cond:'short'}),F('motivo','Motivo da estadia','text',0,{cond:'short'})]},
+ {t:'Dados pessoais',campos:PESSOAL},{t:'Dados do cônjuge',cond:'casado',campos:CONJUGE},{t:'Endereço atual',campos:ENDERECO},
+ {t:'Situação profissional e renda',campos:[F('situacaoProfissional','Situação profissional','select',1,{options:['CLT (carteira assinada)','Autônomo(a)','Empresário(a) / sócio(a)','Funcionário(a) público(a)','Aposentado(a) / pensionista','Profissional liberal','Estudante','Outra']}),F('situacaoDetalhe','Detalhe da atividade / empresa','text',0,{cond:'situacaoDetalhe'}),...RENDA]},
+ {t:'Referências',campos:[F('ref1Nome','Referência 1 — Nome'),F('ref1Telefone','Referência 1 — Telefone','phone'),F('ref1Vinculo','Referência 1 — Vínculo (ex.: locador anterior, empregador)','text',0,{full:1}),F('ref2Nome','Referência 2 — Nome'),F('ref2Telefone','Referência 2 — Telefone','phone'),F('ref2Vinculo','Referência 2 — Vínculo','text',0,{full:1}),F('imobiliariaAnterior','Imobiliária anterior (nome)'),F('imobiliariaAnteriorTelefone','Imobiliária anterior — Telefone / contato','phone')]},
+ {t:'Dados bancários',campos:bancario(0)}]},
 {slug:'cadastro-fiador',grupo:'Quero alugar',titulo:'Cadastro de Fiador',desc:'Ficha do fiador para análise de garantia.',secoes:[
  {t:'A locação',campos:[F('codigo','Código do imóvel'),F('valorAluguel','Valor do aluguel (R$)','money'),F('corretor','Corretor'),F('locatario','Nome do locatário'),F('pessoas','Nº de pessoas','number'),F('animais','O locatário tem animais?','pills',0,{options:['Sim','Não']})]},
- {t:'Dados pessoais do fiador',campos:PESSOAL},{t:'Endereço',campos:ENDERECO},
+ {t:'Dados pessoais do fiador',campos:PESSOAL},{t:'Dados do cônjuge',cond:'casado',campos:CONJUGE},{t:'Endereço',campos:ENDERECO},{t:'Dados bancários',campos:bancario(0)},
  {t:'Renda e patrimônio',campos:[F('renda','Renda mensal comprovada (R$)','money'),F('imovelProprio','Possui imóvel próprio?','pills',0,{options:['Sim','Não']}),F('enderecoImovelProprio','Endereço do imóvel próprio','text',0,{full:1}),F('obs','Observações','textarea',0,{full:1})]}]},
 {slug:'documentos-pf',grupo:'Quero alugar',titulo:'Documentos para Locação – Pessoa Física',desc:'Relação de documentos PF. Marque o que já tem e envie os arquivos pelo WhatsApp ao final.',secoes:[{t:'Identificação e documentos',campos:docsForm(DOCS_PF)}]},
 {slug:'documentos-pj',grupo:'Quero alugar',titulo:'Documentos para Locação – Pessoa Jurídica',desc:'Relação de documentos PJ. Marque o que já tem e envie os arquivos pelo WhatsApp ao final.',secoes:[{t:'Identificação e documentos',campos:docsForm(DOCS_PJ)}]},
@@ -86,8 +93,9 @@ const FORMS=[
  {t:'A compra',campos:[F('codigo','Código do imóvel de interesse'),F('faixa','Faixa de valor pretendida'),F('financiamento','Pretende financiar?','pills',0,{options:['Sim','Não']}),F('obs','Observações','textarea',0,{full:1})]}]},
 {slug:'documentos-compra',grupo:'Quero comprar',titulo:'Documentos para Compra',desc:'Relação de documentos do comprador. Marque o que já tem e envie os arquivos pelo WhatsApp ao final.',secoes:[{t:'Identificação e documentos',campos:docsForm(DOCS_COMPRA)}]},
 {slug:'cadastro-proprietario',grupo:'Sou proprietário',titulo:'Cadastro de Locador / Vendedor',desc:'Cadastre-se e o seu imóvel para vender ou alugar com a CASADOIS.',secoes:[
- {t:'Dados pessoais',campos:PESSOAL},{t:'Endereço',campos:ENDERECO},
- {t:'O imóvel',campos:[F('finalidade','Finalidade','pills',1,{options:['Vender','Alugar','Vender ou alugar']}),F('enderecoImovel','Endereço do imóvel','text',1,{full:1}),F('tipo','Tipo do imóvel','select',0,{options:['Apartamento','Casa','Sobrado','Cobertura','Studio','Kitnet','Terreno','Comercial','Outro']}),F('valor','Valor pretendido (R$)','money'),F('condominio','Condomínio (R$/mês)','money'),F('iptu','IPTU (R$/ano)','money'),F('docs','Documentos que já tem em mãos','checks',0,{options:DOCS_PROPRIETARIO,full:1}),F('obs','Observações','textarea',0,{full:1})]}]},
+ {t:'Dados pessoais',campos:PESSOAL},{t:'Dados do cônjuge',cond:'casado',campos:CONJUGE},{t:'Endereço',campos:ENDERECO},
+ {t:'Dados bancários para recebimento dos aluguéis',campos:bancario(1)},
+ {t:'O imóvel',campos:[F('finalidade','Finalidade','pills',1,{options:['Vender','Alugar','Vender ou alugar']}),F('enderecoImovel','Endereço completo do imóvel (rua, número, complemento)','text',1,{full:1}),F('bairroImovel','Bairro do imóvel'),F('cidadeImovel','Cidade do imóvel'),F('cepImovel','CEP do imóvel','cep'),F('tipo','Tipo do imóvel','select',0,{options:['Apartamento','Casa','Sobrado','Cobertura','Studio','Kitnet','Terreno','Comercial','Outro']}),F('valor','Valor pretendido (R$)','money'),F('condominio','Condomínio (R$/mês)','money'),F('iptu','IPTU — valor anual (R$)','money'),F('iptuNumero','IPTU — nº de inscrição / contribuinte'),F('matricula','Matrícula do imóvel (nº)'),F('cartorio','Cartório de registro de imóveis'),F('docs','Documentos que já tem em mãos','checks',0,{options:DOCS_PROPRIETARIO,full:1}),F('obs','Observações','textarea',0,{full:1})]}]},
 ];
 let cur=null,step=0,data={};
 function hub(){cur=null;history.replaceState(null,'',location.pathname);
@@ -105,8 +113,13 @@ function fieldHTML(f){const v=data[f.id]||'';
  const type=f.type==='email'?'email':f.type==='date'?'date':f.type==='time'?'time':f.type==='number'?'number':'text';
  const im=f.type==='phone'?'tel':(f.type==='cpf'||f.type==='cep'||f.type==='money')?'numeric':'';
  return '<div class="field'+(f.full?' full':'')+'"><label>'+f.label+(f.req?' <span class="req">*</span>':'')+'</label><input id="in_'+f.id+'" type="'+type+'" '+(im?'inputmode="'+im+'"':'')+' value="'+String(v).replace(/"/g,'&quot;')+'" oninput="mask(this,\''+f.type+'\');setV(\''+f.id+'\',this.value)" '+(f.type==='cep'?'onblur="viaCep(this.value)"':'')+'></div>';}
-function visible(f){if(f.cond==='short')return data.tipoLocacao==='Short Stay';if(f.cond==='casado')return['Casado(a)','União estável'].includes(data.estadoCivil);return true;}
-function render(){const sec=cur.secoes[step],total=cur.secoes.length;
+function visible(f){if(f.cond==='short')return data.tipoLocacao==='Short Stay';if(f.cond==='casado')return['Casado(a)','União estável'].includes(data.estadoCivil);
+ if(f.cond==='capitalizacao')return (data.garantia||[]).includes('Título de capitalização');
+ if(f.cond==='multa')return data.isencaoMulta==='Sim';
+ if(f.cond==='situacaoDetalhe')return['Autônomo(a)','Empresário(a) / sócio(a)','Profissional liberal','Outra'].includes(data.situacaoProfissional);
+ return true;}
+function secs(){return cur.secoes.filter(s=>!s.cond||visible({cond:s.cond}));}
+function render(){const ss=secs();if(step>=ss.length)step=ss.length-1;const sec=ss[step],total=ss.length;
  $('#app').innerHTML='<button class="back" onclick="hub()">← Todos os formulários</button><h1>'+cur.titulo+'</h1><p class="sub">'+cur.desc+'</p><div class="panel">'+
  '<div class="step">Etapa '+(step+1)+' de '+total+' · '+sec.t+'</div><div class="bar"><i style="width:'+Math.round((step+1)/total*100)+'%"></i></div>'+
  '<div class="grid" style="margin-top:18px">'+sec.campos.filter(visible).map(fieldHTML).join('')+'</div>'+
@@ -114,16 +127,16 @@ function render(){const sec=cur.secoes[step],total=cur.secoes.length;
  '<div class="err" id="err"></div><div class="nav">'+(step>0?'<button class="ghost" onclick="go(-1)">Voltar</button>':'')+
  '<button class="primary" id="next" onclick="go(1)">'+(step===total-1?'Enviar para a CASADOIS':'Continuar')+'</button></div></div>';
  window.scrollTo(0,0);gate();}
-function setV(id,v){data[id]=v;if(id==='estadoCivil')render();else gate();}
+function setV(id,v){data[id]=v;if(['estadoCivil','situacaoProfissional'].includes(id))render();else gate();}
 function pick(id,o,type){if(type==='checks'){data[id]=data[id]||[];const i=data[id].indexOf(o);i>=0?data[id].splice(i,1):data[id].push(o);}else data[id]=o;render();}
-function validSec(){return cur.secoes[step].campos.filter(visible).every(f=>{if(!f.req)return true;const v=data[f.id];
+function validSec(){return secs()[step].campos.filter(visible).every(f=>{if(!f.req)return true;const v=data[f.id];
  if(f.type==='checks')return v&&v.length;if(!v||!String(v).trim())return false;
  if(f.type==='email')return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
  if(f.type==='phone')return v.replace(/\D/g,'').length>=10;
  if(f.type==='cpf')return v.replace(/\D/g,'').length===11;return true;});}
-function gate(){const b=$('#next');if(!b)return;const last=step===cur.secoes.length-1;
+function gate(){const b=$('#next');if(!b)return;const last=step===secs().length-1;
  b.disabled=!validSec()||(last&&!($('#lgpd')&&$('#lgpd').checked));}
-function go(d){if(d>0&&step===cur.secoes.length-1)return submit();step+=d;render();}
+function go(d){if(d>0&&step===secs().length-1)return submit();step+=d;render();}
 function mask(el,type){let v=el.value.replace(/\D/g,'');
  if(type==='cpf'){v=v.slice(0,11).replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');}
  else if(type==='phone'){v=v.slice(0,11);v=v.length>6?'('+v.slice(0,2)+') '+v.slice(2,v.length>10?7:6)+'-'+v.slice(v.length>10?7:6):v.length>2?'('+v.slice(0,2)+') '+v.slice(2):v;}
