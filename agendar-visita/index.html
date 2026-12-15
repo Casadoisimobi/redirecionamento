@@ -30,7 +30,20 @@ button,a.btn{border:0;border-radius:14px;padding:15px 22px;font-size:16px;font-w
 pre{white-space:pre-wrap;word-break:break-word;background:#FFFDF7;border:1.5px solid var(--line);border-radius:14px;padding:18px;font-family:inherit;font-size:15px;line-height:1.6;margin:0}
 .muted{color:#6B6250;font-size:14px;line-height:1.55}
 footer{text-align:center;color:#8A7D5C;font-size:13px;padding:24px;line-height:1.7}
-</style></head><body>
+</style><!-- Meta Pixel (Dados para CASADOIS Imóveis) -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','470248156061879');
+fbq('track','PageView');
+window.casadoisPixelUser=function(nome,email,telefone){var u={},em=(email||'').trim().toLowerCase(),ph=(telefone||'').replace(/\D/g,''),fn=(nome||'').trim().split(/\s+/)[0].toLowerCase();if(em)u.em=em;if(ph)u.ph=(ph.length<=11?'55':'')+ph;if(fn)u.fn=fn;return u;};
+window.casadoisPixelLead=function(contentName,user){try{if(user&&(user.em||user.ph||user.fn))fbq('init','470248156061879',user);fbq('track','Lead',{content_name:contentName});}catch(e){}};
+window.casadoisPixelContact=function(contentName){try{fbq('track','Contact',{content_name:contentName});}catch(e){}};
+window.casadoisPixelSchedule=function(contentName){try{fbq('track','Schedule',{content_name:contentName});}catch(e){}};
+document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('a[href*="wa.me"]');if(a)window.casadoisPixelContact(document.title);});
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=470248156061879&ev=PageView&noscript=1" alt=""/></noscript>
+<!-- End Meta Pixel -->
+</head><body>
 <header><a href="https://casadois.net.br/" title="Voltar ao site principal da CASADOIS"><img src="../logo.png" alt="CASADOIS"></a>
 <div><div class="t">CASADOIS</div><div class="s">Consultoria Imobiliária · CRECI/SP 47295-J</div></div></header>
 <main>
@@ -144,8 +157,8 @@ function registrar(r){if(enviados.has(r.texto))return;enviados.add(r.texto);
  Corretor:$('corretor').value.trim(),CorretorTelefone:$('corretorFone').value.trim(),CRECI:$('creci').value.trim()||'-',
  TextoCompleto:r.texto};
  fetch('https://formsubmit.co/ajax/atendimento@casadois.net.br',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload)}).catch(()=>{});}
-function agendar(){const r=build();if(!r.ok)return;
- window.open('https://wa.me/'+r.destino+'?text='+encodeURIComponent(r.texto),'_blank');registrar(r);}
+function agendar(){const r=build();if(!r.ok)return;const novo=!enviados.has(r.texto);
+ window.open('https://wa.me/'+r.destino+'?text='+encodeURIComponent(r.texto),'_blank');if(novo){window.casadoisPixelContact('Agendamento de Visita');window.casadoisPixelSchedule('Agendamento de Visita');}registrar(r);}
 async function copiar(btn){const r=build();if(!r.ok)return;registrar(r);
  try{await navigator.clipboard.writeText(r.texto);btn.textContent='✅ Copiado';setTimeout(()=>btn.textContent='Copiar texto',2000);}catch(e){}}
 upd();
