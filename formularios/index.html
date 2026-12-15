@@ -41,7 +41,20 @@ button{border:0;border-radius:14px;padding:15px 22px;font-size:16px;font-weight:
 footer{text-align:center;color:#8A7D5C;font-size:13px;padding:24px;line-height:1.7}
 .lgpd{display:flex;gap:10px;align-items:flex-start;background:var(--beige);border-radius:12px;padding:14px;margin-top:18px;font-size:14px;line-height:1.5}
 .lgpd input{width:auto;margin-top:3px}
-</style></head><body>
+</style><!-- Meta Pixel (Dados para CASADOIS Imóveis) -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','470248156061879');
+fbq('track','PageView');
+window.casadoisPixelUser=function(nome,email,telefone){var u={},em=(email||'').trim().toLowerCase(),ph=(telefone||'').replace(/\D/g,''),fn=(nome||'').trim().split(/\s+/)[0].toLowerCase();if(em)u.em=em;if(ph)u.ph=(ph.length<=11?'55':'')+ph;if(fn)u.fn=fn;return u;};
+window.casadoisPixelLead=function(contentName,user){try{if(user&&(user.em||user.ph||user.fn))fbq('init','470248156061879',user);fbq('track','Lead',{content_name:contentName});}catch(e){}};
+window.casadoisPixelContact=function(contentName){try{fbq('track','Contact',{content_name:contentName});}catch(e){}};
+window.casadoisPixelSchedule=function(contentName){try{fbq('track','Schedule',{content_name:contentName});}catch(e){}};
+document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('a[href*="wa.me"]');if(a)window.casadoisPixelContact(document.title);});
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=470248156061879&ev=PageView&noscript=1" alt=""/></noscript>
+<!-- End Meta Pixel -->
+</head><body>
 <header><a href="https://casadois.net.br/" title="Voltar ao site principal da CASADOIS"><img src="../logo.png" alt="CASADOIS"></a>
 <div><div class="t">CASADOIS</div><div class="s">Consultoria Imobiliária · CRECI/SP 47295-J</div></div></header>
 <main id="app"></main>
@@ -139,7 +152,7 @@ function render(keepScroll){const ss=secs();if(step>=ss.length)step=ss.length-1;
  $('#app').innerHTML='<button class="back" onclick="hub()">← Todos os formulários</button><h1>'+cur.titulo+'</h1><p class="sub">'+cur.desc+'</p><div class="panel">'+
  '<div class="step">Etapa '+(step+1)+' de '+total+' · '+sec.t+'</div><div class="bar"><i style="width:'+Math.round((step+1)/total*100)+'%"></i></div>'+
  '<div class="grid" style="margin-top:18px">'+sec.campos.filter(visible).map(fieldHTML).join('')+'</div>'+
- (step===total-1?'<label class="lgpd"><input type="checkbox" id="lgpd" onchange="gate()"><span>Autorizo a CASADOIS a usar estes dados para análise e contato sobre este atendimento, conforme a <a href="https://casadois.net.br/cms?paginaId=14804&paginaUUID=7ee09726-a6ab-4391-98b2-2a3413bb2511" target="_blank" rel="noopener">Política de Privacidade</a> (LGPD).</span></label>':'')+
+ (step===total-1?'<label class="lgpd"><input type="checkbox" id="lgpd" onchange="gate()"><span>Autorizo a CASADOIS a usar estes dados para análise, contato sobre este atendimento e medição de resultados das campanhas, conforme a <a href="https://casadois.net.br/cms?paginaId=14804&paginaUUID=7ee09726-a6ab-4391-98b2-2a3413bb2511" target="_blank" rel="noopener">Política de Privacidade</a> (LGPD).</span></label>':'')+
  '<div class="err" id="err"></div><div class="nav">'+(step>0?'<button class="ghost" onclick="go(-1)">Voltar</button>':'')+
  '<button class="primary" id="next" onclick="go(1)">'+(step===total-1?'Enviar para a CASADOIS':'Continuar')+'</button></div></div>';
  window.scrollTo(0,y);gate();}
@@ -188,6 +201,7 @@ async function submit(){syncDOM();const b=$('#next');b.disabled=true;b.textConte
   payload[key]=val;}));
  let ok=false;try{const r=await fetch('https://formsubmit.co/ajax/atendimento@casadois.net.br',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload)});
   const j=await r.json().catch(()=>({}));ok=j.success===true||j.success==='true';}catch(e){}
+ if(ok)window.casadoisPixelLead('Formulário — '+cur.titulo,window.casadoisPixelUser(data.nome,data.email,data.telefone));
  const docs=cur.slug.startsWith('documentos')||cur.slug==='cadastro-proprietario';
  $('#app').innerHTML='<button class="back" onclick="hub()">← Todos os formulários</button><h1>'+cur.titulo+'</h1><div class="panel"><div class="ok">'+
  (ok?'✅ <b>Recebemos suas informações.</b> A equipe CASADOIS entrará em contato em breve.':'Seus dados foram registrados. Para agilizar, fale com a CASADOIS no WhatsApp.')+'</div>'+
